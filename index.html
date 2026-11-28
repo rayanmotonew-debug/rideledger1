@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b2a">
+<meta name="description" content="Simple daily earnings and expense tracker for ride drivers.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RideLedger – Driver Accounts</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#172b29;--muted:#71817d;--green:#087f5b;--mint:#e2f4ed;--line:#e4ebe7;--red:#c44747;--navy:#102b2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:23px;font-weight:800;letter-spacing:-.6px}.sub{font-size:12px;color:#b8cfca}
+.date{font-size:12px;color:#c7d8d4;background:#ffffff14;padding:7px 10px;border-radius:20px}
+.wrap{max-width:720px;margin:auto;padding:0 14px 90px}
+.hero{margin-top:-2px;background:#19413b;color:#fff;border-radius:18px;padding:17px;margin-bottom:14px}
+.hero small{color:#b9d6cd}.profit{font-size:34px;font-weight:800;letter-spacing:-1px;margin:3px 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#ffffff12;padding:10px;border-radius:12px}.stat span{display:block;color:#c5d8d2;font-size:11px}.stat b{font-size:18px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}.tab{border:1px solid var(--line);background:white;color:var(--muted);border-radius:20px;padding:9px 14px;white-space:nowrap;font-weight:650}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #102b2a08}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 0 5px}
+input,select{width:100%;border:1px solid #dce6e1;border-radius:11px;padding:12px 11px;font:inherit;color:var(--ink);background:#fff;min-width:0;outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #087f5b18}
+.field{margin-bottom:11px}
+button{border:0;border-radius:12px;padding:12px 15px;font:700 14px system-ui;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%}.secondary{background:var(--mint);color:var(--green)}.danger{background:#fff0f0;color:var(--red);padding:7px 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}
+.bigline{font-size:22px;font-weight:800}.pill{font-size:11px;background:var(--mint);color:var(--green);padding:4px 8px;border-radius:20px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:10px}.item:last-child{border:0}
+.item b{display:block;font-size:14px}.item small{color:var(--muted);font-size:11px}
+.amount{font-weight:750;white-space:nowrap}.negative{color:var(--red)}.positive{color:var(--green)}
+.summaryline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}.summaryline:last-child{border:0}
+.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(min-width:600px){.wrap{padding-left:20px;padding-right:20px}.grid2{gap:14px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🛵 RideLedger</div><div class="sub">Your daily driving accounts</div></div><div class="date" id="todayLabel"></div></div></header>
+<main class="wrap">
+<section class="hero">
+ <small>TODAY'S NET BALANCE</small><div class="profit" id="todayNet">₹0</div>
+ <div class="stats"><div class="stat"><span>Total earnings</span><b id="todayEarn">₹0</b></div><div class="stat"><span>Total expenses</span><b id="todayExpense">₹0</b></div></div>
+</section>
+<nav class="tabs">
+ <button class="tab active" data-tab="dashboard">Overview</button><button class="tab" data-tab="earnings">Earnings</button><button class="tab" data-tab="expenses">Expenses</button><button class="tab" data-tab="reports">Reports</button>
+</nav>
+<section class="panel active" id="dashboard">
+ <div class="card"><div class="row"><h2>Today's breakdown</h2><span class="pill">Live total</span></div>
+  <div class="summaryline"><span>Uber earnings</span><b id="dashUber">₹0</b></div><div class="summaryline"><span>Rapido earnings</span><b id="dashRapido">₹0</b></div><div class="summaryline"><span>Platform charges</span><b id="dashCharges">₹0</b></div><div class="summaryline"><span>Bike rent</span><b id="dashRent">₹0</b></div><div class="summaryline"><span>Other expenses</span><b id="dashOther">₹0</b></div>
+ </div>
+ <div class="card"><h2>Recent entries</h2><div id="recentList" class="empty">No entries yet. Add your first earning or expense.</div></div>
+ <div class="card"><h3>Quick note</h3><div class="muted">Enter the amount you actually received from Uber and Rapido. Add platform deductions separately only if you want to track them. Net balance = earnings − charges − rent − other expenses.</div></div>
+</section>
+<section class="panel" id="earnings">
+ <div class="card"><h2>＋ Add earnings</h2>
+  <div class="field"><label>Date</label><input type="date" id="earnDate"></div>
+  <div class="grid2"><div class="field"><label>Platform</label><select id="platform"><option>Uber</option><option>Rapido</option></select></div><div class="field"><label>Amount received (₹)</label><input type="number" id="earnAmount" min="0" step="0.01" placeholder="e.g. 850"></div></div>
+  <div class="grid2"><div class="field"><label>Platform charges (₹)</label><input type="number" id="earnCharge" min="0" step="0.01" placeholder="0"></div><div class="field"><label>Payment type</label><select id="payment"><option>Online</option><option>Cash</option><option>Mixed</option></select></div></div>
+  <div class="field"><label>Note (optional)</label><input id="earnNote" placeholder="e.g. Evening shift"></div>
+  <button class="primary" id="addEarn">Save earnings</button>
+ </div>
+ <div class="card"><h2>Earnings history</h2><div id="earnList" class="empty">No earnings added.</div></div>
+</section>
+<section class="panel" id="expenses">
+ <div class="card"><h2>＋ Add expense</h2>
+  <div class="field"><label>Date</label><input type="date" id="expDate"></div>
+  <div class="grid2"><div class="field"><label>Expense type</label><select id="expType"><option>Petrol</option><option>Bike rent</option><option>Food</option><option>Tea / Snacks</option><option>Maintenance</option><option>Other</option></select></div><div class="field"><label>Amount (₹)</label><input type="number" id="expAmount" min="0" step="0.01" placeholder="e.g. 300"></div></div>
+  <div class="field"><label>Note (optional)</label><input id="expNote" placeholder="e.g. Full tank / daily rent"></div>
+  <button class="primary" id="addExp">Save expense</button>
+ </div>
+ <div class="card"><div class="row"><h2>Expense history</h2><button class="secondary" id="rentShortcut">＋ Daily rent</button></div><div id="expList" class="empty">No expenses added.</div></div>
+</section>
+<section class="panel" id="reports">
+ <div class="card"><h2>Reports</h2><div class="field"><label>Select month</label><input type="month" id="reportMonth"></div>
+  <div class="summaryline"><span>Uber earnings</span><b id="repUber">₹0</b></div><div class="summaryline"><span>Rapido earnings</span><b id="repRapido">₹0</b></div><div class="summaryline"><span>Total platform charges</span><b id="repCharges">₹0</b></div><div class="summaryline"><span>Bike rent</span><b id="repRent">₹0</b></div><div class="summaryline"><span>Other expenses</span><b id="repOther">₹0</b></div><div class="summaryline"><strong>Net balance</strong><strong class="positive" id="repNet">₹0</strong></div>
+  <button class="secondary" style="width:100%;margin-top:12px" id="exportCsv">Download monthly CSV</button>
+ </div>
+ <div class="card"><h3>Data & privacy</h3><p class="muted">Your entries are saved in this browser on this phone only. Clearing browser/app data may erase them. Use Download monthly CSV regularly to keep a backup. Cloud sync is not enabled.</p><button class="danger" id="clearData">Delete all app data</button></div>
+</section>
+<footer>RideLedger · Simple accounts for every ride</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem('rideledger_entries')||'[]')}catch(e){entries=[]}
+function save(){localStorage.setItem('rideledger_entries',JSON.stringify(entries));render()}
+function add(type,obj){if(!obj.date||!obj.amount||Number(obj.amount)<=0){alert('Please enter a valid date and amount.');return}entries.unshift({id:Date.now()+Math.random(),type,...obj,amount:Number(obj.amount),charge:Number(obj.charge||0)});save()}
+function sum(arr,fn){return arr.reduce((a,x)=>a+fn(x),0)}
+function fmtDate(d){return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}
+function del(id){if(confirm('Delete this entry?')){entries=entries.filter(x=>x.id!==id);save()}}
+function row(x){let title=x.type==='earn'?(x.platform+' earnings'):(x.category);let detail=fmtDate(x.date)+(x.note?' · '+x.note:'')+(x.type==='earn'?' · '+x.payment:'');return `<div class="item"><div><b>${esc(title)}</b><small>${esc(detail)}</small></div><div class="row"><span class="amount ${x.type==='earn'?'positive':'negative'}">${x.type==='earn'?'+':'−'}${money(x.amount+(x.type==='earn'?x.charge:0))}</span><button class="danger" onclick="del(${x.id})">×</button></div></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function calc(arr){let ue=sum(arr.filter(x=>x.type==='earn'&&x.platform==='Uber'),x=>x.amount),ra=sum(arr.filter(x=>x.type==='earn'&&x.platform==='Rapido'),x=>x.amount),ch=sum(arr.filter(x=>x.type==='earn'),x=>x.charge),rent=sum(arr.filter(x=>x.type==='exp'&&x.category==='Bike rent'),x=>x.amount),other=sum(arr.filter(x=>x.type==='exp'),x=>x.amount)-rent;return {ue,ra,ch,rent,other,earn:ue+ra,expense:ch+rent+other,net:ue+ra-ch-rent-other}}
+function render(){
+ let t=entries.filter(x=>x.date===today()),c=calc(t);
+ $('todayNet').textContent=money(c.net);$('todayEarn').textContent=money(c.earn);$('todayExpense').textContent=money(c.expense);
+ $('dashUber').textContent=money(c.ue);$('dashRapido').textContent=money(c.ra);$('dashCharges').textContent=money(c.ch);$('dashRent').textContent=money(c.rent);$('dashOther').textContent=money(c.other);
+ $('recentList').innerHTML=entries.slice(0,5).map(row).join('')||'<div class="empty">No entries yet. Add your first earning or expense.</div>';
+ $('earnList').innerHTML=entries.filter(x=>x.type==='earn').map(row).join('')||'<div class="empty">No earnings added.</div>';
+ $('expList').innerHTML=entries.filter(x=>x.type==='exp').map(row).join('')||'<div class="empty">No expenses added.</div>';
+ let m=$('reportMonth').value||today().slice(0,7),a=calc(entries.filter(x=>x.date.startsWith(m)));
+ $('repUber').textContent=money(a.ue);$('repRapido').textContent=money(a.ra);$('repCharges').textContent=money(a.ch);$('repRent').textContent=money(a.rent);$('repOther').textContent=money(a.other);$('repNet').textContent=money(a.net);
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render()}));
+$('addEarn').onclick=()=>{add('earn',{date:$('earnDate').value,platform:$('platform').value,amount:$('earnAmount').value,charge:$('earnCharge').value,payment:$('payment').value,note:$('earnNote').value.trim()});$('earnAmount').value='';$('earnCharge').value='';$('earnNote').value=''};
+$('addExp').onclick=()=>{add('exp',{date:$('expDate').value,category:$('expType').value,amount:$('expAmount').value,note:$('expNote').value.trim()});$('expAmount').value='';$('expNote').value=''};
+$('rentShortcut').onclick=()=>{$('expType').value='Bike rent';$('expAmount').focus()};
+$('reportMonth').onchange=render;
+$('exportCsv').onclick=()=>{let m=$('reportMonth').value||today().slice(0,7),arr=entries.filter(x=>x.date.startsWith(m)),lines=[['Date','Type','Platform/Category','Amount','Charges','Payment','Note'],...arr.map(x=>[x.date,x.type,x.platform||x.category,x.amount,x.charge||0,x.payment||'',x.note||''])];let csv=lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='RideLedger-'+m+'.csv';a.click();URL.revokeObjectURL(url)};
+$('clearData').onclick=()=>{if(confirm('Permanently delete all RideLedger entries from this phone?')){entries=[];save()}};
+$('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+['earnDate','expDate'].forEach(id=>$(id).value=today());$('reportMonth').value=today().slice(0,7);render();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body></html>
